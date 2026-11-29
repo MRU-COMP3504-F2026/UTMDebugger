@@ -41,27 +41,34 @@ chrome.webRequest.onBeforeRequest.addListener(
             const name = await runFuncWithTimeout(isValidTrackingCall, [db,url], 2000);
             // if name is false, then return as it is a api call that we don't care about
             if (!name) return;
+            if (await isBlacklisted(db, await pageURL(details))) return;
             // Handle the Api Call 
             // get the extractor function from the object containing all the extractor function
             const extractor = extractorFunctions[name];
             if (typeof extractor !== 'function') throw new Error(`No extractor named ${name} exists in extractors.js.`);
             // call the extractor with the database and details
             const fields = await runFuncWithTimeout(extractor, [db, details], 2000);
-            if (fields !== undefined && (fields === null || typeof fields !== 'object' || Array.isArray(fields))) {
-                throw new TypeError(`${name} must return an object of request fields, or nothing.`);
+            if(fields?.isError && fields.isError === true){
+                // if there is an error 
+                await db.add('error', fields);
+            } else {
+                // handle fields if no error
+                if (fields !== undefined && (fields === null || typeof fields !== 'object' || Array.isArray(fields))) {
+                    throw new TypeError(`${name} must return an object of request fields, or nothing.`);
+                }
+                await db.saveRequest({
+                    requestId: details.requestId,
+                    url: details.url,
+                    method: details.method,
+                    timeStamp: details.timeStamp,
+                    tabId: details.tabId,
+                    frameId: details.frameId,
+                    ...(details.initiator === undefined ? {} : {initiator: details.initiator}),
+                    pageURL: await pageURL(details),
+                    ...findUTM(details),
+                    ...fields
+                });
             }
-            await db.saveRequest({
-                requestId: details.requestId,
-                url: details.url,
-                method: details.method,
-                timeStamp: details.timeStamp,
-                tabId: details.tabId,
-                frameId: details.frameId,
-                ...(details.initiator === undefined ? {} : {initiator: details.initiator}),
-                pageURL: await pageURL(details),
-                ...findUTM(details),
-                ...fields
-            });
         } catch(e){
             log.error('Request handling failed.', e);
         }
@@ -115,6 +122,13 @@ async function isValidTrackingCall(db, url) {
     // condition 3
     if (!trackerRecord.captureEnabled) return false;
     return trackerRecord.extractorName;
+}
+
+async function isBlacklisted(db, page) {
+    if (!page || await db.getSetting('blacklistEnabled') !== true) return false;
+    const hostname = new URL(page).hostname;
+    const domains = await db.getSetting('blacklistedDomains') ?? [];
+    return domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`));
 }
 
 /**

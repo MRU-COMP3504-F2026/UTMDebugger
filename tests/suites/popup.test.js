@@ -86,6 +86,24 @@ test('places an absent tracker under Not Detected', async () => {
   fixture.remove();
 });
 
+test('settings saves added domains', async () => {
+  const fixture = document.createElement('div');
+  fixture.innerHTML = `
+    <div id="tracker-list"></div>
+    <input id="domain-input">
+    <button id="add-domain" type="button"></button>
+    <ul id="domain-list"></ul>`;
+  document.body.append(fixture);
+  await database.setSetting([], 'blacklistedDomains');
+  await import('../../src/popup.js?test=settings');
+  fixture.querySelector('#domain-input').value = 'shop.test';
+  fixture.querySelector('#add-domain').click();
+  assertEqual(fixture.querySelectorAll('#domain-list li').length, 1);
+  assertEqual(await database.getSetting('blacklistedDomains'), ['shop.test']);
+  await database.setSetting([], 'blacklistedDomains');
+  fixture.remove();
+});
+
 test('displays the page hostname', async () => {
   const fixture = document.createElement('div');
   fixture.innerHTML = '<span class="domain"></span><div id="tracker-list"></div>';

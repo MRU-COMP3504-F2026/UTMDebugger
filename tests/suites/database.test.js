@@ -103,7 +103,7 @@ suite('Database', () => {
     const created = await openRawDatabase();
     const storeNames = [...created.objectStoreNames];
     created.close();
-    assertEqual(storeNames, ['lastSeenValues', 'requests', 'settings', 'trackingDomains']);
+    assertEqual(storeNames, ['error', 'lastSeenValues', 'requests', 'settings', 'trackingDomains']);
     assertEqual(cookieSetting, undefined);
   });
 });
