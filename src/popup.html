@@ -34,16 +34,16 @@
         </section>
         <!-- Errors Tab: displays the content of the selected tab -->
         <section id="errors" class="page" hidden>
-                <div class="flex items-center justify-between">
-                    <h2 class="text-2xl">Error log</h2>
-                    <span id="error-count" class="rounded-full bg-brand-light px-3.5 py-2 text-xs font-bold text-brand">0 issues</span>               
+                <div class="section-heading">
+                    <h2>Error log</h2>
+                    <span id="error-count" class="badge">0 issues</span>               
                 </div>
-                <p class="mt-2 mb-5 text-[13px] text-muted">Recent tracking issues.</p>
+                <p class="description">Recent tracking issues.</p>
 
-  <div id="error-messages" class="flex flex-col gap-4"></div>
+  <div id="error-messages" class="tracker-group flex flex-col gap-2.5"></div>
 
   <button id="export-errors" type="button"
-    class="mt-4 rounded-xl border border-line bg-white px-4 py-3 text-xs text-black font-bold hover:bg-gray-50">
+    class="mt-4 rounded-[10px] border border-line px-3 py-2 text-xs font-bold">
     Export error log
   </button>
 </section>
@@ -99,31 +99,31 @@
         </section>
         <!-- Settings Tab: displays the content of the selected tab -->
         <section id="settings" class="page" hidden>
-            <h2 class="text-2xl">Settings</h2>
-            <p class="mt-2 mb-5 text-[13px] text-muted dark:text-[#9aa7a1]">Manage automatic activation.</p>
+            <h2>Settings</h2>
+            <p class="description">Manage automatic activation.</p>
 
             <!-- on/off switch (visual only) -->
-            <div class="flex items-center gap-3 rounded-xl border border-line p-4 dark:border-[#3a413e]">
-                <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-[#fdecec] text-sm font-bold text-[#ce464b] dark:bg-[#40201f] dark:text-[#e59a9d]" aria-hidden="true">B</span>
-                    <div class="min-w-0 flex-1">
-                        <label for="block-blacklist" class="text-sm font-bold">Domain Blacklist</label>
-                        <p class="mt-1 text-xs text-muted dark:text-[#9aa7a1]">Disable UTM Debugger on saved domains.</p>
+            <div class="blocker-row">
+                <span class="blocker-icon" aria-hidden="true">B</span>
+                    <div class="blocker-info">
+                        <label for="block-blacklist">Domain Blacklist</label>
+                        <p>Disable UTM Debugger on saved domains.</p>
                     </div>
                         <input type="checkbox" id="block-blacklist" name="block-blacklist" aria-label="Domain blacklist"
-                            class="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-gray transition-colors before:absolute before:top-1 before:left-1 before:size-5 before:rounded-full before:bg-white before:transition-transform checked:bg-brand checked:before:translate-x-5">
+                            class="blocker-toggle">
                     </div>
 
             <!-- add a domain -->
-            <p class="mt-5 mb-2 text-xs font-bold">Add a domain</p>
+            <p class="group-header mt-3">Add a domain</p>
             <div class="flex gap-2.5">
                 <input id="domain-input" type="text" placeholder="example.com"
-                    class="min-w-0 flex-1 rounded-xl border border-line bg-white px-3.5 py-3 text-sm text-black placeholder:text-muted dark:border-[#3a413e] dark:bg-[#1b1f1e] dark:text-white">
-                <button id="add-domain" type="button" class="rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:opacity-90">Add</button>
+                    class="min-w-0 flex-1 rounded-[10px] border border-line px-3 py-2 text-xs">
+                <button id="add-domain" type="button" class="rounded-[10px] bg-brand px-4 py-2 text-xs font-bold text-white">Add</button>
             </div>
 
             <!-- saved domains -->
-            <p class="mt-5 mb-2 text-xs font-bold">Blacklisted domains</p>
-            <ul id="domain-list" class="border-t border-line dark:border-[#3a413e]">
+            <p class="group-header mt-5">Blacklisted domains</p>
+            <ul id="domain-list" class="tracker-group flex flex-col gap-2.5">
                 <li class="flex items-center justify-between border-b border-line py-3 text-sm dark:border-[#3a413e]">
                     <span>example.com</span>
                     <button id="remove-domain-button" type="button" class="cursor-pointer text-xs text-[#a0454a] hover:underline dark:text-[#e59a9d]">Remove</button>
