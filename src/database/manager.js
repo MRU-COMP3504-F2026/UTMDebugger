@@ -2,6 +2,7 @@ import {
   DATABASE_NAME,
   DATABASE_VERSION,
   STORE_KEYS,
+  createErrorStore,
   initializeSchema,
 } from './schema.js';
 
@@ -458,12 +459,13 @@ export class Database {
       let blocked = false;
       // Runs when the database does not exist yet, or when `DATABASE_VERSION` was raised.
       // This is the only moment stores and indexes can be created.
-      request.onupgradeneeded = () => {
+      request.onupgradeneeded = (event) => {
         if (blocked) {
           request.transaction.abort();
           return;
         }
-        initializeSchema(request.result);
+        if (event.oldVersion < 1) initializeSchema(request.result);
+        if (event.oldVersion < 2) createErrorStore(request.result);
       };
       request.onerror = () => {
         log.error('Storage open failed.', request.error.name);

@@ -81,4 +81,27 @@ suite('Background Listener', () => {
     const requests = await capturedRequests(navigation, background);
     assertEqual(requests.map((saved) => saved.pageURL), [navigation.url, null]);
   });
+
+  test('adds an error to the error table', async () => {
+    await database.clear('error');
+    await background();
+    const getTab = chrome.tabs.get;
+    chrome.tabs.get = async (tabId) => ({url: `https://shop.example.com/${tabId}`});
+    await capturedRequests(
+      request('https://www.facebook.com/tr?id=1&fbp=fb.1.1.111', {tabId: 1}),
+      request('https://www.facebook.com/tr?id=1&fbp=fb.1.1.222', {tabId: 2}));
+    chrome.tabs.get = getTab;
+    const errors = await database.list('error');
+    assertEqual(errors.length, 1);
+    assertEqual(errors[0].type, 'UIDMismatch');
+    await database.clear('error');
+  });
+
+  test('ignores requests from blacklisted domains', async () => {
+    await database.setSetting(['example.com'], 'blacklistedDomains');
+    await database.setSetting(true, 'blacklistEnabled');
+    const requests = await capturedRequests(request('https://region1.analytics.google.com/g/collect?v=2'));
+    await database.setSetting(false, 'blacklistEnabled');
+    assertEqual(requests.length, 0);
+  });
 });
