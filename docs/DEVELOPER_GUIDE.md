@@ -35,6 +35,7 @@ Prerequisites (Node.js 22.12 or later, npm 10 or later, Chrome) are listed in th
 ## Directory layout
 The tree shows the main folders and entry points on main. Running npm run build also creates dist/ at the repository root.
 
+```text
 UTMDebugger/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
@@ -64,6 +65,7 @@ UTMDebugger/
 │   ├── suites/
 │   └── testing.js
 └── vite.config.js
+```
 
 | Path | Contents |
 | --- | --- |
